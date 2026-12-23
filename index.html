@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#12141d" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23f2a950'/%3E%3C/svg%3E" />
+  <title>MIDNIGHT FM — an illustrated night drive</title>
+</head>
+<body data-engine="off" data-lights="on" data-music="paused" data-night>
+
+  <!-- ══════════════ 3D WORLD ══════════════ -->
+  <canvas id="scene" aria-label="Illustrated highway seen from the driver's seat"></canvas>
+
+  <!-- ══════════════ COCKPIT OVERLAY ══════════════ -->
+  <div id="cockpit">
+
+    <!-- rearview mirror -->
+    <div class="mirror" aria-hidden="true">
+      <div class="mirror-stem"></div>
+      <div class="mirror-body">
+        <div class="mirror-glass">
+          <div class="mirror-city"></div>
+          <div class="mirror-flare"></div>
+          <div class="mirror-horizon"></div>
+        </div>
+        <i class="mirror-lever"></i>
+      </div>
+    </div>
+
+    <!-- windshield edge shading + pillars hint -->
+    <div class="wshade" aria-hidden="true"><i class="pl"></i><i class="pr"></i></div>
+
+    <!-- anime windshield light streaks — drift with steering -->
+    <div class="ws-streaks" aria-hidden="true"><i class="s1"></i><i class="s2"></i></div>
+
+    <!-- hood -->
+    <div class="hood" aria-hidden="true"><span class="hood-sheen"></span></div>
+
+      <!-- ─── left instrument pod — circular recess ─── -->
+      <div class="pod pod-cluster" aria-label="Instrument pod">
+        <section class="cluster">
+          <div class="cluster-binnacle">
+            <header class="cluster-strip">
+              <div class="telltales">
+                <span class="tt tt-belt" title="Seatbelt"><svg viewBox="0 0 24 24"><path d="M5 20 19 4M8 4h6M8 20c4-1 6-4 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+                <span class="tt tt-engine" title="Check engine"><svg viewBox="0 0 24 24"><path d="M4 14v-3h3l3-4h6v3l4 1v6l-3 1-2-2H9l-2 3H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span>
+                <span class="tt tt-oil" title="Oil pressure"><svg viewBox="0 0 24 24"><path d="M3 15c2 0 2 2 4.5 2S10 15 12 15s2 2 4.5 2S19 15 21 15M6 11C8 7 12 4 17 4c-1 3-3 6-7 7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+                <span class="tt tt-batt" title="Battery"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 5v3M17 5v3M10 11v4M7 13h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>
+                <span class="tt tt-high" title="High beam"><svg viewBox="0 0 24 24"><path d="M9 6c4 0 7 2.7 7 6s-3 6-7 6c-1.8 0-3-2.7-3-6s1.2-6 3-6z" fill="currentColor"/><path d="M18 7h3M18 12h3M18 17h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+              </div>
+              <div class="gearbox" role="status" aria-label="Gear selector">
+                <span data-gear="P">P</span><span data-gear="R">R</span><span data-gear="N">N</span><span data-gear="D">D</span>
+              </div>
+            </header>
+
+            <div class="cluster-main">
+              <div class="dial-wrap dial-tach">
+                <svg viewBox="0 0 200 200" class="dial" data-dial="tach"></svg>
+                <div class="dial-readout"><b id="rpmNum">0</b><small>RPM ×1000</small></div>
+              </div>
+
+              <div class="cluster-center">
+                <em class="cluster-brand">MIDNIGHT&nbsp;FM&nbsp;·&nbsp;TYPE-D</em>
+                <div class="mini-gauges">
+                  <div class="mgauge" id="gFuel"><svg viewBox="0 0 60 34"></svg><label>FUEL</label></div>
+                  <div class="odo" aria-label="Odometer"><span class="odigits" id="odometer">000000</span><label>km</label></div>
+                  <div class="mgauge" id="gTemp"><svg viewBox="0 0 60 34"></svg><label>TEMP</label></div>
+                </div>
+              </div>
+
+              <div class="dial-wrap dial-speedo">
+                <svg viewBox="0 0 200 200" class="dial" data-dial="speedo"></svg>
+                <div class="dial-readout"><b id="spdNum">0</b><small>km/h</small></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    <!-- ══════════ dashboard — one moulded 2D interior panel ══════════ -->
+    <div class="dash">
+
+      <!-- illustrated dash body: cowl curve, seams, grilles, trim -->
+      <svg class="dash-art" viewBox="0 0 1440 340" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="gDashBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#262c46"/>
+            <stop offset=".22" stop-color="#171b2b"/>
+            <stop offset=".55" stop-color="#0d0f18"/>
+            <stop offset="1" stop-color="#07080d"/>
+          </linearGradient>
+          <linearGradient id="gAmbient" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="rgba(255,180,84,0)"/>
+            <stop offset=".5" stop-color="rgba(255,180,84,.65)"/>
+            <stop offset="1" stop-color="rgba(255,180,84,0)"/>
+          </linearGradient>
+          <pattern id="pDots" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle cx="2.2" cy="2.2" r="1.15" fill="rgba(255,255,255,0.055)"/>
+          </pattern>
+        </defs>
+
+        <!-- moulded body -->
+        <path d="M0 54 C220 14 460 2 720 2 C980 2 1220 14 1440 54 L1440 340 L0 340 Z" fill="url(#gDashBody)"/>
+        <!-- cowl underside shadow -->
+        <path d="M0 58 C220 18 460 6 720 6 C980 6 1220 18 1440 58 L1440 82 C1220 42 980 30 720 30 C460 30 220 42 0 82 Z"
+              fill="#04050a" opacity=".5"/>
+        <!-- leather stitch under the cowl -->
+        <path d="M34 88 C250 48 480 38 720 38 C960 38 1190 48 1406 88"
+              fill="none" stroke="rgba(216,198,166,.14)" stroke-width="2.2" stroke-dasharray="7 7"/>
+        <!-- soft top sheen following the cowl -->
+        <path d="M0 54 C220 14 460 2 720 2 C980 2 1220 14 1440 54 L1440 64 C1220 24 980 12 720 12 C460 12 220 24 0 64 Z"
+              fill="rgba(255,255,255,.05)"/>
+        <!-- speaker grilles, far flanks -->
+        <rect x="30" y="168" width="118" height="62" rx="10" fill="url(#pDots)" stroke="rgba(255,255,255,.05)" stroke-width="1.5"/>
+        <rect x="1292" y="168" width="118" height="62" rx="10" fill="url(#pDots)" stroke="rgba(255,255,255,.05)" stroke-width="1.5"/>
+        <!-- full-width parting line -->
+        <path d="M0 244 H1440" stroke="rgba(0,0,0,.55)" stroke-width="3"/>
+        <path d="M0 247 H1440" stroke="rgba(255,255,255,.045)" stroke-width="1.2"/>
+        <!-- knee-roll shadow band -->
+        <path d="M0 300 H1440 V340 H0 Z" fill="#04050a" opacity=".55"/>
+        <path d="M0 300 H1440" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+        <!-- ambient light line tracing the cowl -->
+        <path d="M90 66 C320 30 520 20 720 20 C920 20 1120 30 1350 66"
+              fill="none" stroke="url(#gAmbient)" stroke-width="2.4" opacity=".85"/>
+      </svg>
+
+      <!-- ─── steering wheel ─── -->
+      <div class="wheel-wrap" id="wheelWrap" aria-label="Steering wheel — drag to steer, press hub to honk">
+        <div class="wheel-col-shadow"></div>
+        <svg id="wheelSvg" viewBox="0 0 400 400">
+          <defs>
+            <linearGradient id="rimGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#34394e"/>
+              <stop offset=".5" stop-color="#1d2130"/>
+              <stop offset="1" stop-color="#10121a"/>
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a5169"/>
+              <stop offset=".45" stop-color="#2a2f42"/>
+              <stop offset="1" stop-color="#181b28"/>
+            </linearGradient>
+            <linearGradient id="paddleGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#23273a"/>
+              <stop offset="1" stop-color="#12141f"/>
+            </linearGradient>
+          </defs>
+          <!-- column stalks — fixed, never rotate -->
+          <g stroke-linecap="round">
+            <path d="M148 338 L112 376" stroke="#14161f" stroke-width="11"/>
+            <path d="M148 338 L120 368" stroke="#22263a" stroke-width="7"/>
+            <path d="M118 372 L108 382" stroke="#2c3148" stroke-width="11"/>
+            <path d="M252 338 L288 376" stroke="#14161f" stroke-width="11"/>
+            <path d="M252 338 L280 368" stroke="#22263a" stroke-width="7"/>
+            <path d="M282 372 L292 382" stroke="#2c3148" stroke-width="11"/>
+          </g>
+          <!-- paddle shifters peeking behind the rim -->
+          <path d="M92 132 Q116 100 158 90 L163 106 Q126 114 104 144 Z" fill="url(#paddleGrad)" stroke="rgba(255,255,255,.13)" stroke-width="1.4"/>
+          <path d="M308 132 Q284 100 242 90 L237 106 Q274 114 296 144 Z" fill="url(#paddleGrad)" stroke="rgba(255,255,255,.13)" stroke-width="1.4"/>
+          <g id="wheelRot">
+            <circle cx="200" cy="200" r="176" fill="none" stroke="url(#rimGrad)" stroke-width="30"/>
+            <!-- gloss sweep along the upper rim -->
+            <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="22" stroke-dasharray="300 806" transform="rotate(-150 200 200)"/>
+            <circle cx="200" cy="200" r="191" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.6"/>
+            <circle cx="200" cy="200" r="161" fill="none" stroke="rgba(0,0,0,.5)" stroke-width="1.6"/>
+            <!-- leather grip zones at 9 & 3 -->
+            <circle cx="200" cy="200" r="176" fill="none" stroke="#171a25" stroke-width="36" stroke-dasharray="128 978" transform="rotate(-64 200 200)"/>
+            <circle cx="200" cy="200" r="176" fill="none" stroke="#171a25" stroke-width="36" stroke-dasharray="128 978" transform="rotate(116 200 200)"/>
+            <!-- leather stitching -->
+            <circle cx="200" cy="200" r="183" fill="none" stroke="rgba(214,196,164,.16)" stroke-width="1.4" stroke-dasharray="3 4"/>
+            <circle cx="200" cy="200" r="169" fill="none" stroke="rgba(214,196,164,.12)" stroke-width="1.4" stroke-dasharray="3 4"/>
+            <!-- thumb notches -->
+            <rect x="96" y="196" width="34" height="8" rx="4" fill="#12141c" transform="rotate(28 113 200)"/>
+            <rect x="270" y="196" width="34" height="8" rx="4" fill="#12141c" transform="rotate(-28 287 200)"/>
+            <!-- spokes -->
+            <path d="M186 214 L64 258 Q56 261 58 270 L66 292 L188 240 Z" fill="#171a26" stroke="rgba(0,0,0,.4)" stroke-width="2"/>
+            <path d="M214 214 L336 258 Q344 261 342 270 L334 292 L212 240 Z" fill="#171a26" stroke="rgba(0,0,0,.4)" stroke-width="2"/>
+            <path d="M182 238 L218 238 L226 330 Q226 344 210 344 L190 344 Q174 344 174 330 Z" fill="#171a26" stroke="rgba(0,0,0,.4)" stroke-width="2"/>
+            <!-- machined metal inserts -->
+            <g fill="url(#metalGrad)">
+              <path d="M186 216 L84 250 Q78 253 80 260 L86 274 L186 232 Z"/>
+              <path d="M214 216 L316 250 Q322 253 320 260 L314 274 L214 232 Z"/>
+              <path d="M188 244 L212 244 L218 318 Q218 330 206 330 L194 330 Q182 330 182 318 Z"/>
+            </g>
+            <circle cx="118" cy="272" r="9" fill="#10131c" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>
+            <circle cx="282" cy="272" r="9" fill="#10131c" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>
+            <!-- hub + horn pad -->
+            <circle cx="200" cy="200" r="74" fill="#1a1d2b" stroke="rgba(255,255,255,.07)" stroke-width="1.5"/>
+            <circle cx="200" cy="200" r="66" fill="none" stroke="rgba(255,255,255,.13)" stroke-width="2"/>
+            <ellipse cx="200" cy="206" rx="52" ry="46" fill="#1b1e2b"/>
+            <ellipse cx="200" cy="202" rx="52" ry="46" fill="#232839"/>
+            <g id="hornPad">
+              <path d="M164 192 q36 -22 72 0" fill="none" stroke="#3a4157" stroke-width="5" stroke-linecap="round"/>
+              <text x="200" y="224" text-anchor="middle" font-family="'Space Grotesk',sans-serif" font-weight="700" font-size="20" fill="#e8a44c" letter-spacing="3">MF</text>
+              <circle cx="200" cy="200" r="56" fill="transparent"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- ─── centre console — player embedded in the dash ─── -->
+      <aside class="console" aria-label="Center console">
+        <div class="vents">
+          <div class="vent"><i></i><i></i><i></i></div>
+          <div class="vent v-wide"><i></i><i></i><i></i></div>
+          <div class="vent"><i></i><i></i><i></i></div>
+        </div>
+
+        <div class="hu-bay">
+          <section class="headunit" aria-label="Music player">
+            <header class="hu-top">
+              <span class="hu-brand">FM <b>89.1</b> MIDNIGHT<i class="hu-stereo">STEREO</i><i class="hu-rds" id="huRds">RDS</i></span>
+              <span class="hu-clock" id="huClock">--:--</span>
+            </header>
+
+            <div class="hu-screen">
+              <div class="hu-art" id="huArt"><!-- svg art injected --></div>
+              <div class="hu-meta">
+                <div class="hu-title" id="huTitle">—</div>
+                <div class="hu-artist" id="huArtist">—</div>
+                <div class="hu-eq" id="huEq" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="hu-progress">
+              <span id="tCur">0:00</span>
+              <div class="hu-bar" id="huBar"><i id="huBarFill"></i><b class="hu-bar-knob"></b></div>
+              <span id="tDur">0:00</span>
+            </div>
+
+            <footer class="hu-controls">
+              <button class="key" id="btnPrev" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M7 5v14M18 5 9 12l9 7z" fill="currentColor"/></svg></button>
+              <button class="key key-play" id="btnPlay" aria-label="Play or pause"><svg class="ic-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg><svg class="ic-pause" viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor"/></svg></button>
+              <button class="key" id="btnNext" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M17 5v14M6 5l9 7-9 7z" fill="currentColor"/></svg></button>
+              <div class="knob knob-vol" id="knobVol" role="slider" aria-label="Volume" tabindex="0">
+                <i class="knob-dot"></i><em class="knob-min"></em><em class="knob-max"></em>
+                <output id="volRead">72</output>
+              </div>
+            </footer>
+          </section>
+        </div>
+
+        <div class="hu-presets" role="group" aria-label="Radio presets">
+          <button data-preset="0">89.1</button>
+          <button data-preset="1">90.9</button>
+          <button data-preset="2">93.4</button>
+          <button data-preset="3">95.2</button>
+          <button data-preset="4">101.7</button>
+          <button data-preset="5">104.3</button>
+        </div>
+      </aside>
+
+      <!-- ─── right control pod — engine + chassis ─── -->
+      <aside class="pod pod-ctrl" aria-label="Drive controls">
+        <div class="eng-pocket">
+          <button class="engbtn" id="btnEngine" aria-label="Engine start stop">
+            <span class="engbtn-ring"></span>
+            <span class="engbtn-face">
+              <b>ENGINE</b>
+              START·STOP
+            </span>
+          </button>
+        </div>
+        <div class="climate climate-col">
+          <div class="knob knob-fan" id="knobFan" role="slider" aria-label="Fan speed" tabindex="0">
+            <i class="knob-dot"></i><output>FAN <b id="fanRead">2</b></output>
+          </div>
+          <button class="chipbtn" id="btnLights" aria-label="Headlights">
+            <svg viewBox="0 0 24 24"><path d="M9 5c4.4 0 8 3.1 8 7s-3.6 7-8 7c-2.2 0-4-3.1-4-7s1.8-7 4-7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.5 7H22M19.5 12H22M19.5 17H22M4 9H2M4 15H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>LIGHTS</span>
+          </button>
+          <button class="chipbtn" id="btnHazards" aria-label="Hazard lights">
+            <svg viewBox="0 0 24 24"><path d="M12 4 21 19H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 16.6v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>HAZARD</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- dash lower trim -->
+      <div class="dash-trim"></div>
+    </div>
+
+    <div id="hint" role="status"></div>
+  </div>
+
+  <!-- post fx -->
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
